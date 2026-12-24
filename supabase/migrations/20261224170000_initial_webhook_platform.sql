@@ -1,8 +1,6 @@
 -- Rabbit Forge initial multi-tenant webhook delivery schema.
 -- PostgreSQL is the durable queue; delivery is at-least-once, never exactly-once.
 
-create extension if not exists pgcrypto;
-
 create schema if not exists private;
 revoke all on schema private from public, anon;
 grant usage on schema private to authenticated;
