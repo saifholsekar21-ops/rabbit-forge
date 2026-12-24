@@ -1,0 +1,27 @@
+name = "rabbit-forge-delivery"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[[queues.producers]]
+binding = "DELIVERY_QUEUE"
+queue = "rabbit-forge-deliveries"
+
+[[queues.consumers]]
+queue = "rabbit-forge-deliveries"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 8
+dead_letter_queue = "rabbit-forge-dead-letters"
+
+# Replace this placeholder with the Hyperdrive ID created in Cloudflare.
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "REPLACE_WITH_HYPERDRIVE_ID"
+
+[triggers]
+crons = ["* * * * *"]
