@@ -1,0 +1,160 @@
+import {
+  Activity,
+  ArrowDownRight,
+  ArrowUpRight,
+  ArrowUpRightFromSquare,
+  CircleHelp,
+  Clock3,
+  Command,
+  GitBranch,
+  Globe2,
+  Plus,
+  RadioTower,
+  Search,
+  Settings2,
+  ShieldCheck,
+  Webhook,
+} from "lucide-react";
+
+const deliveries = [
+  { id: "dlv_8f2a91", event: "invoice.payment_succeeded", endpoint: "Billing production", status: "Delivered", code: "200", time: "12 sec ago", duration: "184 ms" },
+  { id: "dlv_8f2a90", event: "customer.subscription.updated", endpoint: "CRM sync", status: "Retrying", code: "503", time: "48 sec ago", duration: "2.4 s" },
+  { id: "dlv_8f2a8f", event: "checkout.session.completed", endpoint: "Analytics pipeline", status: "Delivered", code: "202", time: "2 min ago", duration: "96 ms" },
+  { id: "dlv_8f2a8e", event: "invoice.created", endpoint: "Billing production", status: "Failed", code: "504", time: "4 min ago", duration: "10.0 s" },
+];
+
+const navGroups = [
+  { label: "WORKSPACE", items: [{ label: "Overview", icon: Activity, active: true }, { label: "Events", icon: RadioTower }, { label: "Endpoints", icon: Globe2 }, { label: "Deliveries", icon: Webhook }] },
+  { label: "OPERATIONS", items: [{ label: "Retry queue", icon: Clock3, count: "03" }, { label: "Dead-letter queue", icon: GitBranch }] },
+];
+
+function Status({ status }: { status: string }) {
+  const tone = status === "Delivered" ? "success" : status === "Retrying" ? "warning" : "danger";
+  return <span className={`status status-${tone}`}><span className="status-dot" />{status}</span>;
+}
+
+export default function Home() {
+  return (
+    <main className="app-frame">
+      <aside className="sidebar">
+        <a className="brand" href="#" aria-label="Rabbit Forge home">
+          <span className="brand-mark"><Webhook size={19} strokeWidth={2.2} /></span>
+          <span>rabbit<span className="brand-light">forge</span><sup>®</sup></span>
+        </a>
+
+        <button className="workspace-switcher">
+          <span className="workspace-avatar">A</span>
+          <span className="workspace-copy"><strong>Acme, Inc.</strong><small>Free workspace</small></span>
+          <span className="chevron">⌄</span>
+        </button>
+
+        <div className="sidebar-nav">
+          {navGroups.map((group) => (
+            <section className="nav-group" key={group.label}>
+              <p className="nav-heading">{group.label}</p>
+              {group.items.map(({ label, icon: Icon, active, count }) => (
+                <a className={`nav-link ${active ? "active" : ""}`} href="#" key={label}>
+                  <Icon size={16} strokeWidth={1.8} />
+                  <span>{label}</span>
+                  {count ? <span className="nav-count">{count}</span> : null}
+                </a>
+              ))}
+            </section>
+          ))}
+        </div>
+
+        <div className="sidebar-bottom">
+          <a className="nav-link" href="#"><Settings2 size={16} />Settings</a>
+          <a className="nav-link" href="#"><CircleHelp size={16} />Documentation</a>
+          <div className="user-card">
+            <div className="user-avatar">SH</div>
+            <div className="user-copy"><strong>Workspace owner</strong><small>owner@acme.dev</small></div>
+            <span className="more">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <section className="main-panel">
+        <header className="topbar">
+          <div className="breadcrumbs"><span>Acme, Inc.</span><span className="crumb-sep">/</span><strong>Overview</strong></div>
+          <div className="topbar-actions">
+            <span className="environment"><i />Demo environment</span>
+            <button className="icon-button" aria-label="Search"><Search size={17} /></button>
+            <button className="icon-button command-key" aria-label="Command menu"><Command size={16} /><kbd>K</kbd></button>
+            <div className="top-avatar">SH</div>
+          </div>
+        </header>
+
+        <div className="content">
+          <div className="page-heading">
+            <div>
+              <div className="eyebrow"><span className="eyebrow-line" />WORKSPACE OVERVIEW</div>
+              <h1>Good evening.</h1>
+              <p className="page-subtitle">A clear view of every event moving through your infrastructure.</p>
+            </div>
+            <button className="primary-button"><Plus size={16} /> Create endpoint</button>
+          </div>
+
+          <div className="notice">
+            <div className="notice-icon"><ShieldCheck size={17} /></div>
+            <div><strong>You're viewing the product preview</strong><p>Metrics and deliveries below are sample data. Connect a backend to see live traffic.</p></div>
+            <span className="preview-tag">PREVIEW</span>
+          </div>
+
+          <div className="section-topline"><h2>Activity snapshot</h2><span>LAST 24 HOURS <span className="muted-dot">·</span> SAMPLE DATA</span></div>
+          <div className="metrics-grid">
+            <article className="metric-card">
+              <div className="metric-label"><span>Events received</span><RadioTower size={16} /></div>
+              <div className="metric-value">24,891</div>
+              <div className="metric-foot"><span className="trend-up"><ArrowUpRight size={14} /> 12.8%</span><span>vs. previous period</span></div>
+              <div className="sparkline spark-one"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+            </article>
+            <article className="metric-card">
+              <div className="metric-label"><span>Successful deliveries</span><ArrowUpRightFromSquare size={15} /></div>
+              <div className="metric-value">98.42<span className="metric-unit">%</span></div>
+              <div className="metric-foot"><span className="trend-up"><ArrowUpRight size={14} /> 0.6%</span><span>delivery success rate</span></div>
+              <div className="progress-track"><span style={{ width: "98.42%" }} /></div>
+            </article>
+            <article className="metric-card">
+              <div className="metric-label"><span>Awaiting retry</span><Clock3 size={16} /></div>
+              <div className="metric-value">03</div>
+              <div className="metric-foot"><span className="trend-neutral">Within limits</span><span>next retry scheduled</span></div>
+              <div className="retry-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+            </article>
+            <article className="metric-card">
+              <div className="metric-label"><span>Failed deliveries</span><ArrowDownRight size={16} /></div>
+              <div className="metric-value">17</div>
+              <div className="metric-foot"><span className="trend-down">0.07%</span><span>of all attempts</span></div>
+              <div className="failure-line"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
+            </article>
+          </div>
+
+          <div className="section-topline delivery-heading"><div><h2>Recent deliveries</h2><p>Inspect the latest attempts across your endpoints.</p></div><a href="#" className="text-link">View all deliveries <span>→</span></a></div>
+          <div className="table-card">
+            <div className="table-toolbar"><div className="table-title"><span className="live-indicator" />Delivery log <span className="table-count">4 sample records</span></div><button className="filter-button"><Settings2 size={14} /> Filters</button></div>
+            <div className="table-scroll">
+              <table>
+                <thead><tr><th>EVENT</th><th>ENDPOINT</th><th>STATUS</th><th>HTTP</th><th>WHEN</th><th>DURATION</th></tr></thead>
+                <tbody>
+                  {deliveries.map((item) => (
+                    <tr key={item.id}>
+                      <td><div className="event-cell"><span className="event-icon"><Webhook size={14} /></span><div><strong>{item.event}</strong><small>{item.id}</small></div></div></td>
+                      <td className="endpoint-cell">{item.endpoint}</td>
+                      <td><Status status={item.status} /></td>
+                      <td><span className={`http-code ${item.status === "Delivered" ? "http-ok" : "http-error"}`}>{item.code}</span></td>
+                      <td className="time-cell">{item.time}</td>
+                      <td className="duration-cell">{item.duration}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="table-footer"><span>Showing sample records for layout preview</span><span className="pagination">01 <span>/</span> 01</span></div>
+          </div>
+
+          <footer className="page-footer"><span>Rabbit Forge <span className="footer-sep">·</span> Developer preview</span><span>Built for reliable event delivery <span className="footer-sep">·</span> <a href="https://github.com/saifholsekar21-ops/rabbit-forge">GitHub <ArrowUpRight size={11} /></a></span></footer>
+        </div>
+      </section>
+    </main>
+  );
+}
