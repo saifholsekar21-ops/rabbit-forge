@@ -275,10 +275,11 @@ create policy "admins can read audit logs"
 on public.audit_logs for select to authenticated
 using (private.has_workspace_role(workspace_id, array['owner','admin']::public.workspace_role[]));
 
--- No client-facing policies for API keys, outbox, or endpoint signing material.
--- These tables are only accessed by the trusted Rust services.
-revoke all on public.api_keys, public.outbox from anon, authenticated;
-revoke insert, update, delete on public.endpoints, public.events, public.deliveries,
+-- Start from no browser privileges, even on projects that automatically grant
+-- Data API access to newly created public tables. Then grant only the operations
+-- used by the dashboard. The encrypted signing-secret columns remain inaccessible.
+revoke all on public.workspaces, public.workspace_members, public.api_keys,
+  public.endpoints, public.events, public.deliveries, public.outbox,
   public.delivery_attempts, public.dead_letters, public.audit_logs
   from anon, authenticated;
 
