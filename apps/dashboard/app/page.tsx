@@ -80,6 +80,7 @@ export default function Home() {
           <div className="breadcrumbs"><span>Acme, Inc.</span><span className="crumb-sep">/</span><strong>Overview</strong></div>
           <div className="topbar-actions">
             <span className="environment"><i />Demo environment</span>
+            <a className="sign-in-link" href="/login">Sign in</a>
             <button className="icon-button" aria-label="Search (coming soon)" disabled title="Search is not connected yet"><Search size={17} /></button>
             <button className="icon-button command-key" aria-label="Command menu (coming soon)" disabled title="Command menu is not connected yet"><Command size={16} /><kbd>K</kbd></button>
             <div className="top-avatar">SH</div>
