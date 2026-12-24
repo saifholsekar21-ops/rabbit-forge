@@ -1,0 +1,14 @@
+{
+  "name": "rabbit-forge",
+  "private": true,
+  "packageManager": "pnpm@9.15.5",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @rabbit-forge/dashboard dev",
+    "build": "pnpm --filter @rabbit-forge/dashboard build",
+    "typecheck": "pnpm --filter @rabbit-forge/dashboard typecheck",
+    "lint": "pnpm --filter @rabbit-forge/dashboard lint"
+  }
+}
