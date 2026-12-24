@@ -193,7 +193,7 @@ async fn record_result(pool: &PgPool, claim: Claim, result: DeliveryResult) -> R
             if exhausted {
                 sqlx::query("update public.deliveries set status = 'dead_lettered', attempt_count = $2, last_status_code = $3, last_error = $4, lease_until = null, lease_token = null where id = $1 and lease_token = $5")
                     .bind(job.delivery_id).bind(attempt_number).bind(status_code).bind(&message).bind(claim.lease_token).execute(&mut *tx).await?;
-                sqlx::query("insert into public.dead_letters (workspace_id, delivery_id, reason) values ($1, $2, $3) on conflict (delivery_id) do nothing")
+                sqlx::query("insert into public.dead_letters (workspace_id, delivery_id, reason) values ($1, $2, $3)")
                     .bind(job.workspace_id).bind(job.delivery_id).bind(&message).execute(&mut *tx).await?;
                 sqlx::query("update public.outbox set status = 'dead_lettered', lease_until = null, lease_token = null where delivery_id = $1 and lease_token = $2")
                     .bind(job.delivery_id).bind(claim.lease_token).execute(&mut *tx).await?;
