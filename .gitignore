@@ -10,6 +10,5 @@ coverage/
 *.log
 .DS_Store
 target/
-Cargo.lock
 playwright-report/
 test-results/
