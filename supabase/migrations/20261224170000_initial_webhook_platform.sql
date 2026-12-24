@@ -283,9 +283,11 @@ revoke insert, update, delete on public.endpoints, public.events, public.deliver
   public.delivery_attempts, public.dead_letters, public.audit_logs
   from anon, authenticated;
 
-grant select on public.workspaces, public.workspace_members, public.endpoints,
+grant select on public.workspaces, public.workspace_members,
   public.events, public.deliveries, public.delivery_attempts, public.dead_letters
   to authenticated;
+grant select (id, workspace_id, name, url, enabled, subscribed_events, secret_version, created_by, created_at, updated_at)
+  on public.endpoints to authenticated;
 grant insert on public.workspaces, public.workspace_members to authenticated;
 grant update on public.workspaces to authenticated;
 grant update, delete on public.workspace_members to authenticated;
