@@ -22,3 +22,6 @@ dead_letter_queue = "rabbit-forge-dead-letters"
 # [[hyperdrive]]
 # binding = "HYPERDRIVE"
 # id = "YOUR_HYPERDRIVE_ID"
+
+[triggers]
+crons = ["* * * * *"]
