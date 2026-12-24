@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: rabbit-forge-api
+    runtime: rust
+    plan: starter
+    region: singapore
+    branch: main
+    buildCommand: cargo build --release -p rabbit-forge-api
+    startCommand: ./target/release/rabbit-forge-api
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ENDPOINT_SECRET_ENCRYPTION_KEY
+        sync: false
+      - key: SUPABASE_URL
+        value: https://gcpcbapftwhzzrmwzfes.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+  - type: worker
+    name: rabbit-forge-worker
+    runtime: rust
+    plan: starter
+    region: singapore
+    branch: main
+    buildCommand: cargo build --release -p rabbit-forge-worker
+    startCommand: ./target/release/rabbit-forge-worker
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ENDPOINT_SECRET_ENCRYPTION_KEY
+        sync: false
