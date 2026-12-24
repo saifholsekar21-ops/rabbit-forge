@@ -10,6 +10,11 @@ name = "rabbit-forge-api"
 path = "src/main.rs"
 
 [dependencies]
+aes-gcm = "0.10"
+base64 = "0.22"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+url = "2"
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
 serde = { version = "1", features = ["derive"] }
