@@ -14,6 +14,7 @@ import {
   Settings2,
   ShieldCheck,
   Webhook,
+  type LucideIcon,
 } from "lucide-react";
 
 const deliveries = [
@@ -23,7 +24,7 @@ const deliveries = [
   { id: "dlv_8f2a8e", event: "invoice.created", endpoint: "Billing production", status: "Failed", code: "504", time: "4 min ago", duration: "10.0 s" },
 ];
 
-const navGroups = [
+const navGroups: { label: string; items: { label: string; icon: LucideIcon; active?: boolean; count?: string }[] }[] = [
   { label: "WORKSPACE", items: [{ label: "Overview", icon: Activity, active: true }, { label: "Events", icon: RadioTower }, { label: "Endpoints", icon: Globe2 }, { label: "Deliveries", icon: Webhook }] },
   { label: "OPERATIONS", items: [{ label: "Retry queue", icon: Clock3, count: "03" }, { label: "Dead-letter queue", icon: GitBranch }] },
 ];
