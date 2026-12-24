@@ -42,30 +42,30 @@ export default function Home() {
           <span>rabbit<span className="brand-light">forge</span><sup>®</sup></span>
         </a>
 
-        <button className="workspace-switcher">
+        <div className="workspace-switcher" aria-label="Current workspace">
           <span className="workspace-avatar">A</span>
           <span className="workspace-copy"><strong>Acme, Inc.</strong><small>Free workspace</small></span>
           <span className="chevron">⌄</span>
-        </button>
+        </div>
 
         <div className="sidebar-nav">
           {navGroups.map((group) => (
             <section className="nav-group" key={group.label}>
               <p className="nav-heading">{group.label}</p>
               {group.items.map(({ label, icon: Icon, active, count }) => (
-                <a className={`nav-link ${active ? "active" : ""}`} href="#" key={label}>
+                <div className={`nav-link ${active ? "active" : ""}`} aria-disabled={!active} key={label}>
                   <Icon size={16} strokeWidth={1.8} />
                   <span>{label}</span>
                   {count ? <span className="nav-count">{count}</span> : null}
-                </a>
+                </div>
               ))}
             </section>
           ))}
         </div>
 
         <div className="sidebar-bottom">
-          <a className="nav-link" href="#"><Settings2 size={16} />Settings</a>
-          <a className="nav-link" href="#"><CircleHelp size={16} />Documentation</a>
+          <div className="nav-link" aria-disabled="true"><Settings2 size={16} />Settings</div>
+          <div className="nav-link" aria-disabled="true"><CircleHelp size={16} />Documentation</div>
           <div className="user-card">
             <div className="user-avatar">SH</div>
             <div className="user-copy"><strong>Workspace owner</strong><small>owner@acme.dev</small></div>
@@ -79,8 +79,8 @@ export default function Home() {
           <div className="breadcrumbs"><span>Acme, Inc.</span><span className="crumb-sep">/</span><strong>Overview</strong></div>
           <div className="topbar-actions">
             <span className="environment"><i />Demo environment</span>
-            <button className="icon-button" aria-label="Search"><Search size={17} /></button>
-            <button className="icon-button command-key" aria-label="Command menu"><Command size={16} /><kbd>K</kbd></button>
+            <button className="icon-button" aria-label="Search (coming soon)" disabled title="Search is not connected yet"><Search size={17} /></button>
+            <button className="icon-button command-key" aria-label="Command menu (coming soon)" disabled title="Command menu is not connected yet"><Command size={16} /><kbd>K</kbd></button>
             <div className="top-avatar">SH</div>
           </div>
         </header>
@@ -92,7 +92,7 @@ export default function Home() {
               <h1>Good evening.</h1>
               <p className="page-subtitle">A clear view of every event moving through your infrastructure.</p>
             </div>
-            <button className="primary-button"><Plus size={16} /> Create endpoint</button>
+            <button className="primary-button" disabled title="Endpoint management is part of the next implementation milestone"><Plus size={16} /> Create endpoint</button>
           </div>
 
           <div className="notice">
@@ -131,7 +131,7 @@ export default function Home() {
 
           <div className="section-topline delivery-heading"><div><h2>Recent deliveries</h2><p>Inspect the latest attempts across your endpoints.</p></div><a href="#" className="text-link">View all deliveries <span>→</span></a></div>
           <div className="table-card">
-            <div className="table-toolbar"><div className="table-title"><span className="live-indicator" />Delivery log <span className="table-count">4 sample records</span></div><button className="filter-button"><Settings2 size={14} /> Filters</button></div>
+            <div className="table-toolbar"><div className="table-title"><span className="live-indicator" />Delivery log <span className="table-count">4 sample records</span></div><button className="filter-button" disabled title="Filtering will be enabled when live delivery data is connected"><Settings2 size={14} /> Filters</button></div>
             <div className="table-scroll">
               <table>
                 <thead><tr><th>EVENT</th><th>ENDPOINT</th><th>STATUS</th><th>HTTP</th><th>WHEN</th><th>DURATION</th></tr></thead>
