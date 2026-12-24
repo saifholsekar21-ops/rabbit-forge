@@ -84,7 +84,7 @@ create table public.deliveries (
 
 create table public.outbox (
   id bigserial primary key,
-  delivery_id uuid not null unique references public.deliveries(id) on delete cascade,
+  delivery_id uuid not null references public.deliveries(id) on delete cascade,
   status public.outbox_status not null default 'pending',
   available_at timestamptz not null default now(),
   lease_until timestamptz,
@@ -138,6 +138,7 @@ create index outbox_expired_lease_idx on public.outbox(lease_until) where status
 create index attempts_delivery_idx on public.delivery_attempts(delivery_id, attempt_number desc);
 create index dead_letters_workspace_idx on public.dead_letters(workspace_id, created_at desc);
 create index audit_logs_workspace_idx on public.audit_logs(workspace_id, created_at desc);
+create index dead_letters_delivery_history_idx on public.dead_letters(delivery_id, created_at desc);
 
 -- These helpers are intentionally in a non-exposed schema. They are SECURITY DEFINER
 -- only to avoid recursive RLS when policies inspect workspace_members. auth.uid()
