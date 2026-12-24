@@ -4,7 +4,7 @@
 
 Rabbit Forge is an open-source webhook delivery platform. It is being built to accept events durably, deliver them asynchronously, expose every delivery attempt, and make failures recoverable.
 
-> **Development status:** early implementation. This repository currently contains the application foundation and API health endpoint. Event ingestion, durable queueing, workers, authentication, and delivery guarantees are not implemented yet.
+> **Development status:** early implementation. This repository currently contains the application foundation and API health endpoint. The initial schema, RLS policies, SSR authentication flow, event ingestion transaction, and worker retry loop are being implemented. Do not use it for production traffic until the live database migration, integration tests, endpoint management, and security verification are complete.
 
 ## Product principles
 
@@ -37,6 +37,12 @@ services/worker/      Delivery worker (next implementation milestone)
 supabase/migrations/  Database schema and policies
 docs/                 Architecture decisions and operations
 ```
+
+## Supabase setup
+
+Create a dedicated Supabase project for Rabbit Forge; do not reuse another application's project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/dashboard/.env.local`. Apply the SQL in `supabase/migrations/` to that dedicated project after reviewing it. The migration enables RLS for every public table, keeps API keys and the outbox inaccessible to browser roles, and grants endpoint reads without exposing encrypted signing-secret columns.
+
+The current repository has not been connected to a Rabbit Forge Supabase project. The Rust services require a server-side `DATABASE_URL`; never place it in a `NEXT_PUBLIC_` variable.
 
 ## Local development
 
