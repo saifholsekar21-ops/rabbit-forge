@@ -115,7 +115,7 @@ async fn deliver(job: &Job, encryption_key: &[u8]) -> DeliveryResult {
     };
     let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
     let signed = [timestamp.to_string().as_bytes(), b".", body.as_slice()].concat();
-    let mut mac = match HmacSha256::new_from_slice(&secret) {
+    let mut mac = match <HmacSha256 as Mac>::new_from_slice(&secret) {
         Ok(mac) => mac,
         Err(_) => return DeliveryResult::Failed { status_code: None, duration_ms: 0, message: "signing secret is invalid".to_owned() },
     };
