@@ -55,7 +55,7 @@ Run the API:
 cargo run -p rabbit-forge-api
 ```
 
-The API listens on `127.0.0.1:8080` by default. Check `GET /health`.
+The API binds to `0.0.0.0:8080` by default (override the port with `PORT`). Check `GET /health`.
 
 ## Astryx
 
@@ -81,7 +81,7 @@ The intended contract is **at-least-once**. A destination can receive the same e
 
 ## Security
 
-Do not commit credentials, service-role keys, signing secrets, or customer payloads. Security issues should be reported privately; see [SECURITY.md](SECURITY.md) when the policy is added.
+Do not commit credentials, service-role keys, signing secrets, or customer payloads. Security issues should be reported privately; see [SECURITY.md](SECURITY.md).
 
 ## License
 
