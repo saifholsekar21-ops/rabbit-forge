@@ -5,7 +5,7 @@ use reqwest::{redirect::Policy, Client};
 use serde_json::Value;
 use sha2::Sha256;
 use sqlx::{postgres::PgPoolOptions, FromRow, PgPool};
-use std::{env, net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr}, time::Duration};
+use std::{env, net::{IpAddr, Ipv4Addr, SocketAddr}, time::Duration};
 use tokio::{net::lookup_host, time::sleep};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use url::Url;
@@ -153,7 +153,7 @@ async fn deliver(job: &Job, encryption_key: &[u8]) -> DeliveryResult {
 async fn claim_one(pool: &PgPool, worker_id: &str) -> Result<Option<Claim>, sqlx::Error> {
     let mut tx = pool.begin().await?;
     let job = sqlx::query_as::<_, Job>(
-        "select o.id as outbox_id, d.id as delivery_id, d.workspace_id, d.event_id, e.event_type, e.payload, ep.url as endpoint_url, ep.signing_secret_ciphertext as secret_ciphertext, ep.signing_secret_nonce as secret_nonce, d.attempt_count, d.max_attempts from public.outbox o join public.deliveries d on d.id = o.delivery_id join public.events e on e.id = d.event_id join public.endpoints ep on ep.id = d.endpoint_id where ((o.status = 'pending' and o.available_at <= now()) or (o.status = 'processing' and o.lease_until < now())) and d.status not in ('delivered','dead_lettered') order by o.available_at, o.id for update of o skip locked limit 1"
+        "select o.id as outbox_id, d.id as delivery_id, d.workspace_id, d.event_id, e.event_type, e.payload, ep.url as endpoint_url, ep.signing_secret_ciphertext as secret_ciphertext, ep.signing_secret_nonce as secret_nonce, d.attempt_count, d.max_attempts from public.outbox o join public.deliveries d on d.id = o.delivery_id join public.events e on e.id = d.event_id join public.endpoints ep on ep.id = d.endpoint_id where ((o.status = 'pending' and o.available_at <= now()) or (o.status = 'processing' and o.lease_until < now())) and d.status not in ('delivered','dead_lettered') order by o.available_at, o.id limit 1 for update of o skip locked"
     ).fetch_optional(&mut *tx).await?;
 
     let Some(job) = job else {
