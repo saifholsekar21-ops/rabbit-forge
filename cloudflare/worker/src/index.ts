@@ -113,21 +113,18 @@ async function ingest(request: Request, env: Env): Promise<Response> {
         "select id from public.endpoints where workspace_id=$1 and enabled=true and (subscribed_events @> array[$2]::text[] or '*'=any(subscribed_events))",
         [workspaceId, input.event_type.trim()],
       );
-      const queued: string[] = [];
+      let queued = 0;
       for (const endpoint of endpoints.rows) {
         const delivery = await db.query<{ id: string }>(
           "insert into public.deliveries (workspace_id,event_id,endpoint_id) values ($1,$2,$3) returning id",
           [workspaceId, eventId, endpoint.id],
         );
-        queued.push(delivery.rows[0].id);
+        await db.query("insert into public.outbox (delivery_id) values ($1)", [delivery.rows[0].id]);
+        queued++;
       }
       await db.query("update public.api_keys set last_used_at=now() where key_hash=$1", [Buffer.from(keyHash)]);
       await db.query("COMMIT");
-
-      if (queued.length) {
-        await env.DELIVERY_QUEUE.sendBatch(queued.map((deliveryId) => ({ body: { deliveryId } })));
-      }
-      return json({ event_id: eventId, accepted: true, duplicate: false, deliveries_queued: queued.length }, 202);
+      return json({ event_id: eventId, accepted: true, duplicate: false, deliveries_queued: queued }, 202);
     } catch (error) {
       await db.query("ROLLBACK").catch(() => undefined);
       console.error("event_ingestion_failed", error instanceof Error ? error.message : "unknown");
@@ -233,7 +230,54 @@ async function recordFailure(
   await db.query("COMMIT");
 }
 
+async function dispatchOutbox(env: Env): Promise<void> {
+  const claimed = await withDb(env, async (db) => {
+    await db.query("BEGIN");
+    const rows = await db.query<{ id: number; delivery_id: string }>(
+      `with candidates as (
+         select id from public.outbox
+         where (status='pending' and available_at <= now())
+            or (status='processing' and lease_until < now())
+         order by id
+         for update skip locked
+         limit 100
+       )
+       update public.outbox o
+       set status='processing', lease_until=now()+interval '2 minutes', lease_token=gen_random_uuid()
+       from candidates c where o.id=c.id
+       returning o.id,o.delivery_id`,
+    );
+    await db.query("COMMIT");
+    return rows.rows;
+  });
+
+  for (let offset = 0; offset < claimed.length; offset += 100) {
+    const batch = claimed.slice(offset, offset + 100);
+    try {
+      await env.DELIVERY_QUEUE.sendBatch(batch.map((row) => ({ body: { deliveryId: row.delivery_id } })));
+      await withDb(env, async (db) => {
+        await db.query(
+          "update public.outbox set status='completed',lease_until=null,lease_token=null where id = any($1::bigint[])",
+          [batch.map((row) => row.id)],
+        );
+      });
+    } catch (error) {
+      await withDb(env, async (db) => {
+        await db.query(
+          "update public.outbox set status='pending',available_at=now()+interval '30 seconds',lease_until=null,lease_token=null where id = any($1::bigint[])",
+          [batch.map((row) => row.id)],
+        );
+      });
+      console.error("outbox_dispatch_failed", error instanceof Error ? error.message : "unknown");
+    }
+  }
+}
+
 export default {
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(dispatchOutbox(env));
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
