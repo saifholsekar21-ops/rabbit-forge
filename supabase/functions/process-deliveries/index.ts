@@ -34,7 +34,7 @@ function stableJson(value: unknown): string {
       JSON.stringify(key) + ":" + stableJson(record[key])
     ).join(",") + "}";
   }
-  return JSON.stringify(value);
+  return JSON.stringify(value) ?? "null";
 }
 
 function isPublicIpv4(ip: string): boolean {
