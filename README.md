@@ -4,7 +4,7 @@
 
 Rabbit Forge is an open-source webhook delivery platform. It is being built to accept events durably, deliver them asynchronously, expose every delivery attempt, and make failures recoverable.
 
-> **Development status:** early implementation. This repository currently contains the application foundation and API health endpoint. The initial schema, RLS policies, SSR authentication flow, transactional event ingestion, endpoint/API-key creation, leased delivery worker, bounded retries, HMAC signatures, and dead-letter replay paths are in the repository. They are not production-ready until a dedicated Supabase project is provisioned, the migration is applied, integration tests are run against PostgreSQL, and deployment/security verification is complete.
+> **Status: migration preview — not production-ready.** The Supabase schema and two Edge Functions are deployed. The delivery scheduler is deliberately paused, there are no live API keys/endpoints/events yet, and outbound DNS pinning still needs a production-grade solution. Do not send production traffic through this preview.
 
 ## Product principles
 
@@ -21,10 +21,12 @@ Rabbit Forge is an open-source webhook delivery platform. It is being built to a
 | --- | --- |
 | Dashboard | Next.js, React, TypeScript |
 | Design system | [Meta Astryx](https://github.com/meta/astryx) + Rabbit Forge components |
-| API and workers | Rust, Axum, Tokio |
+| Event ingestion and delivery processing | Supabase Edge Functions + PostgreSQL outbox | Deployed; scheduler paused pending secrets and security tests |
+| Reference/fallback services | Rust, Axum, Tokio | Retained in repository; not removed |
 | Persistence | Supabase PostgreSQL |
 | Dashboard hosting | Vercel |
-| API and worker hosting | Render |
+| Legacy hosted implementation | Cloudflare Worker + Queues | Retained temporarily; cleanup deferred until cutover tests pass |
+| API and worker hosting | Render | Rust services are not deployed yet |
 | Edge protection | Cloudflare |
 | CI | GitHub Actions |
 
@@ -33,7 +35,9 @@ Rabbit Forge is an open-source webhook delivery platform. It is being built to a
 ```text
 apps/dashboard/       Next.js dashboard
 services/api/         Rust HTTP API
-services/worker/      Delivery worker (next implementation milestone)
+services/worker/      Rust delivery worker reference/fallback
+supabase/functions/   Supabase event ingestion and delivery processing
+cloudflare/worker/    Legacy implementation retained during cutover
 supabase/migrations/  Database schema and policies
 docs/                 Architecture decisions and operations
 ```
@@ -42,7 +46,7 @@ docs/                 Architecture decisions and operations
 
 Create a dedicated Supabase project for Rabbit Forge; do not reuse another application's project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/dashboard/.env.local`. Apply the SQL in `supabase/migrations/` to that dedicated project after reviewing it. The migration enables RLS for every public table, keeps API keys and the outbox inaccessible to browser roles, and grants endpoint reads without exposing encrypted signing-secret columns.
 
-The current repository has not been connected to a Rabbit Forge Supabase project. The Rust services require a server-side `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ENDPOINT_SECRET_ENCRYPTION_KEY`. Configure the same database URL and encryption key for the API and worker in Render. Never place these values in a `NEXT_PUBLIC_` variable. The dashboard uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which is designed for browser use and must always be paired with RLS.
+The repository is connected to the dedicated Rabbit Forge Supabase project at `https://gcpcbapftwhzzrmwzfes.supabase.co`. Applied migrations include the original schema, the delivery processor RPCs/scheduler, and transactional event ingestion. Deployed Edge Functions are `ingest-event` and `process-deliveries`. The Rust services require a server-side `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ENDPOINT_SECRET_ENCRYPTION_KEY`. The Edge Functions use server-side Supabase runtime secrets. Configure `RABBIT_FORGE_WORKER_TOKEN` from Vault and `ENDPOINT_SECRET_ENCRYPTION_KEY` in Supabase Edge Function Secrets before enabling the scheduler. The cron job is currently disabled. Never place these values in a `NEXT_PUBLIC_` variable. The dashboard uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which is designed for browser use and must always be paired with RLS.
 
 ## Local development
 
@@ -78,14 +82,18 @@ The intended contract is **at-least-once**. A destination can receive the same e
 - [x] Repository foundation and service boundaries
 - [x] Dashboard shell and Astryx theme integration
 - [x] Rust API health endpoint
-- [ ] Supabase schema, RLS, and workspace authorization
-- [ ] Durable event ingestion and idempotency
-- [ ] Transactional outbox and worker leases
-- [ ] Delivery attempts, exponential backoff, and dead-letter queue
-- [ ] HMAC signing, secret rotation, and SSRF defenses
+- [x] Supabase schema, RLS, and workspace authorization
+- [x] Durable event ingestion and idempotency RPC
+- [x] Transactional outbox and worker leases
+- [x] Delivery attempts, exponential backoff, and dead-letter RPC
+- [x] HMAC signing and encrypted endpoint secrets
+- [ ] Production-grade DNS pinning/egress controls (required before production)
 - [ ] TypeScript SDK, end-to-end tests, and hosted demo
 
 ## Security
+
+The Edge delivery worker rejects non-HTTPS URLs, private/reserved DNS results and redirects. However, standard Edge Function `fetch()` does not pin the validated DNS answer to the socket connection, leaving a DNS-rebinding/TOCTOU gap. The delivery scheduler is paused and the worker is not approved for arbitrary production destinations until this is fixed and verified. Delivery is at-least-once; duplicates are possible after ambiguous network failures.
+
 
 Do not commit credentials, service-role keys, signing secrets, or customer payloads. Security issues should be reported privately; see [SECURITY.md](SECURITY.md).
 
