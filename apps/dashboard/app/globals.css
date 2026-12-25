@@ -13,7 +13,7 @@ button{color:inherit}
 .app-frame{min-height:100vh;display:flex;background:var(--canvas)}
 .sidebar{width:244px;flex:0 0 244px;border-right:1px solid var(--border-soft);background:#0b0e12;padding:24px 14px 16px;display:flex;flex-direction:column;min-height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px 28px;font-size:17px;font-weight:750;letter-spacing:-.7px}
-.brand-mark{width:29px;height:29px;border-radius:9px;background:var(--accent);color:#11170a;display:grid;place-items:center}
+.brand-mark{width:29px;height:29px;border-radius:8px;object-fit:cover;display:block;flex:0 0 29px}
 .brand-light{font-weight:450;color:#aab2bc}.brand sup{font-size:8px;color:#68727e;margin-left:2px;top:-.6em;position:relative}
 .workspace-switcher{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#10141a;text-align:left;cursor:pointer}
 .workspace-avatar{width:29px;height:29px;border-radius:7px;background:#28333b;color:#d5e1e5;display:grid;place-items:center;font-weight:700}
