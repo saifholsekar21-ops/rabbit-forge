@@ -1,37 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-
-export async function GET(request: NextRequest) {
-  const code = request.nextUrl.searchParams.get("code");
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      const workspaceName = request.nextUrl.searchParams.get("workspace")?.trim();
-      if (workspaceName) {
-        const slug = workspaceName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        if (slug.length >= 2 && slug.length <= 80) {
-          const { data: userData } = await supabase.auth.getUser();
-          const userId = userData.user?.id;
-          if (userId) {
-            const { data: workspace } = await supabase
-              .from("workspaces")
-              .insert({ name: workspaceName.slice(0, 80), slug, owner_id: userId })
-              .select("id")
-              .single();
-            if (workspace) {
-              await supabase.from("workspace_members").insert({
-                workspace_id: workspace.id,
-                user_id: userId,
-                role: "owner",
-              });
-            }
-          }
-        }
-      }
-      return NextResponse.redirect(new URL("/", request.url));
-    }
-  }
-
-  return NextResponse.redirect(new URL("/login?error=confirmation", request.url));
+const allowed = new Set(["/", "/reset-password"]);
+export async function GET(request:NextRequest) {
+ const requested=request.nextUrl.searchParams.get("next")??"/";
+ const destination=allowed.has(requested)?requested:"/";
+ const code=request.nextUrl.searchParams.get("code");
+ if(!code)return NextResponse.redirect(new URL(destination==="/reset-password"?"/login?error=recovery":"/login?error=confirmation",request.url));
+ const supabase=await createClient();const {error}=await supabase.auth.exchangeCodeForSession(code);
+ if(error)return NextResponse.redirect(new URL(destination==="/reset-password"?"/login?error=recovery":"/login?error=confirmation",request.url));
+ const name=request.nextUrl.searchParams.get("workspace")?.trim();
+ if(name){const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");if(name.length<2||name.length>80||slug.length<2||slug.length>80)return NextResponse.redirect(new URL("/login?error=confirmation",request.url));
+ const {error:workspaceError}=await supabase.rpc("create_workspace_for_current_user",{p_name:name,p_slug:slug});if(workspaceError&&workspaceError.code!=="23505")return NextResponse.redirect(new URL("/login?error=confirmation",request.url));}
+ return NextResponse.redirect(new URL(destination,request.url));
 }
