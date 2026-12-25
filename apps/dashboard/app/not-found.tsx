@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <main className="auth-shell"><section className="auth-card"><p className="auth-kicker">RABBIT FORGE</p><h1>Page not found.</h1><p className="auth-description">The page may have moved, or the address may be incorrect.</p><p className="auth-switch"><Link href="/">Return home</Link> · <Link href="/login">Sign in</Link></p></section></main>;}
