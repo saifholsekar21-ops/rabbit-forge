@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 import {
@@ -37,14 +38,37 @@ function Status({ status }: { status: string }) {
   return <span className={`status status-${tone}`}><span className="status-dot" />{status}</span>;
 }
 
-export default function Home() {
+export default async function Home() {
+  let userEmail = "Preview account";
+  let workspaceName = "Demo workspace";
+  let role = "Preview";
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    userEmail = user.email ?? "Signed-in user";
+    const { data: membership } = await supabase
+      .from("workspace_members")
+      .select("role, workspace_id")
+      .eq("user_id", user.id)
+      .limit(1)
+      .maybeSingle();
+    if (membership) {
+      role = membership.role;
+      const { data: workspace } = await supabase
+        .from("workspaces")
+        .select("name")
+        .eq("id", membership.workspace_id)
+        .maybeSingle();
+      workspaceName = workspace?.name ?? "Workspace";
+    }
+  }
   return (
     <main className="app-frame">
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="Rabbit Forge home">
+        <Link className="brand" href="/" aria-label="Rabbit Forge home">
           <Image className="brand-mark" src="/rabbit-forge-logo.svg" alt="" width={29} height={29} priority />
           <span>rabbit<span className="brand-light">forge</span><sup>®</sup></span>
-        </a>
+        </Link>
 
         <div className="workspace-switcher" aria-label="Current workspace">
           <span className="workspace-avatar">A</span>
@@ -83,7 +107,7 @@ export default function Home() {
           <div className="breadcrumbs"><span>{workspaceName}</span><span className="crumb-sep">/</span><strong>Overview</strong></div>
           <div className="topbar-actions">
             <span className="environment"><i />Demo environment</span>
-            {userEmail === "Preview account" ? <a className="sign-in-link" href="/login">Sign in</a> : <form action={signOut}><button className="sign-in-link" type="submit">Sign out</button></form>}
+            {userEmail === "Preview account" ? <Link className="sign-in-link" href="/login">Sign in</Link> : <form action={signOut}><button className="sign-in-link" type="submit">Sign out</button></form>}
             <button className="icon-button" aria-label="Search (coming soon)" disabled title="Search is not connected yet"><Search size={17} /></button>
             <button className="icon-button command-key" aria-label="Command menu (coming soon)" disabled title="Command menu is not connected yet"><Command size={16} /><kbd>K</kbd></button>
             <div className="top-avatar">SH</div>
@@ -102,7 +126,7 @@ export default function Home() {
 
           <div className="notice">
             <div className="notice-icon"><ShieldCheck size={17} /></div>
-            <div><strong>You're viewing the product preview</strong><p>Metrics and deliveries below are sample data. Connect a backend to see live traffic.</p></div>
+            <div><strong>You&apos;re viewing the product preview</strong><p>Metrics and deliveries below are sample data. Connect a backend to see live traffic.</p></div>
             <span className="preview-tag">PREVIEW</span>
           </div>
 
