@@ -59,12 +59,16 @@ Deno.serve(async (request: Request) => {
     return reply({ error: rawBody.length > 1_048_576 ? "payload_too_large" : "invalid_body" }, rawBody.length > 1_048_576 ? 413 : 400);
   }
 
-  let input: Record<string, unknown>;
+  let parsed: unknown;
   try {
-    input = JSON.parse(new TextDecoder().decode(rawBody)) as Record<string, unknown>;
+    parsed = JSON.parse(new TextDecoder().decode(rawBody));
   } catch {
     return reply({ error: "invalid_json", message: "Request body must be valid JSON." }, 400);
   }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return reply({ error: "invalid_json", message: "Request body must be a JSON object." }, 400);
+  }
+  const input = parsed as Record<string, unknown>;
 
   const eventType = typeof input.event_type === "string" ? input.event_type.trim() : "";
   if (!eventType || encoder.encode(eventType).length > 200) {
