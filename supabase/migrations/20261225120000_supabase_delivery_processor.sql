@@ -237,3 +237,6 @@ select cron.schedule(
     );
   $job$
 );
+
+-- Keep the schedule paused until Edge Function secrets are configured and deployment is verified.
+select cron.alter_job((select jobid from cron.job where jobname = 'rabbit-forge-delivery-processor'), active => false);
