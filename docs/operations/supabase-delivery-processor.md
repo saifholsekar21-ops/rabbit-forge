@@ -4,7 +4,7 @@ Rabbit Forge keeps PostgreSQL as the source of truth. The existing `public.outbo
 
 ## Components
 
-- Existing Rust API remains the event-ingestion API and continues to validate API keys, idempotency and persist event/delivery/outbox rows transactionally.
+- The Supabase `ingest-event` Edge Function now validates API keys and delegates to a restricted PostgreSQL function that persists event/delivery/outbox rows transactionally. The Rust API remains intact as a reference and fallback.
 - `public.worker_claim_deliveries` claims due outbox rows with `FOR UPDATE SKIP LOCKED`, short leases and per-claim tokens.
 - `process-deliveries` is an internal Supabase Edge Function. It claims a small batch, signs requests with HMAC-SHA256, and records success/failure through a restricted database RPC.
 - `pg_cron` invokes the Edge Function once per minute through `pg_net`.
