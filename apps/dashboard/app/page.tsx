@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "./actions";
 import {
   Activity,
   ArrowDownRight,
@@ -46,7 +48,7 @@ export default function Home() {
 
         <div className="workspace-switcher" aria-label="Current workspace">
           <span className="workspace-avatar">A</span>
-          <span className="workspace-copy"><strong>Acme, Inc.</strong><small>Free workspace</small></span>
+          <span className="workspace-copy"><strong>{workspaceName}</strong><small>{role} workspace</small></span>
           <span className="chevron">⌄</span>
         </div>
 
@@ -70,7 +72,7 @@ export default function Home() {
           <a className="nav-link" href="https://github.com/saifholsekar21-ops/rabbit-forge" aria-label="Documentation and source repository"><CircleHelp size={16} /><span>Documentation</span></a>
           <div className="user-card">
             <div className="user-avatar">SH</div>
-            <div className="user-copy"><strong>Workspace owner</strong><small>owner@acme.dev</small></div>
+            <div className="user-copy"><strong>{role}</strong><small>{userEmail}</small></div>
             <span className="more">···</span>
           </div>
         </div>
@@ -78,10 +80,10 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumbs"><span>Acme, Inc.</span><span className="crumb-sep">/</span><strong>Overview</strong></div>
+          <div className="breadcrumbs"><span>{workspaceName}</span><span className="crumb-sep">/</span><strong>Overview</strong></div>
           <div className="topbar-actions">
             <span className="environment"><i />Demo environment</span>
-            <a className="sign-in-link" href="/login">Sign in</a>
+            {userEmail === "Preview account" ? <a className="sign-in-link" href="/login">Sign in</a> : <form action={signOut}><button className="sign-in-link" type="submit">Sign out</button></form>}
             <button className="icon-button" aria-label="Search (coming soon)" disabled title="Search is not connected yet"><Search size={17} /></button>
             <button className="icon-button command-key" aria-label="Command menu (coming soon)" disabled title="Command menu is not connected yet"><Command size={16} /><kbd>K</kbd></button>
             <div className="top-avatar">SH</div>
