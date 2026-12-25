@@ -39,7 +39,7 @@ export default function Home() {
     <main className="app-frame">
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Rabbit Forge home">
-          <span className="brand-mark"><Webhook size={19} strokeWidth={2.2} /></span>
+          <Image className="brand-mark" src="/rabbit-forge-logo.svg" alt="" width={29} height={29} priority />
           <span>rabbit<span className="brand-light">forge</span><sup>®</sup></span>
         </a>
 
