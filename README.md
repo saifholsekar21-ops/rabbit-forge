@@ -26,8 +26,8 @@ Rabbit Forge is an open-source webhook delivery platform. It is being built to a
 | Persistence | Supabase PostgreSQL |
 | Dashboard hosting | Vercel |
 | Legacy hosted implementation | Cloudflare Worker + Queues | Retained temporarily; cleanup deferred until cutover tests pass |
-| API and worker hosting | Render | Rust services are not deployed yet |
-| Edge protection | Cloudflare |
+| Rust service hosting | Render | No Rabbit Forge services deployed; paid blueprint was not created |
+| Edge protection | Supabase Edge Functions | Cloudflare implementation retained only during cutover |
 | CI | GitHub Actions |
 
 ## Repository layout
@@ -44,9 +44,9 @@ docs/                 Architecture decisions and operations
 
 ## Supabase setup
 
-Create a dedicated Supabase project for Rabbit Forge; do not reuse another application's project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/dashboard/.env.local`. Apply the SQL in `supabase/migrations/` to that dedicated project after reviewing it. The migration enables RLS for every public table, keeps API keys and the outbox inaccessible to browser roles, and grants endpoint reads without exposing encrypted signing-secret columns.
+Rabbit Forge uses its own dedicated Supabase project; do not reuse another application's project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/dashboard/.env.local`. The migrations are already applied to the connected project. They enable RLS for every public application table, keep API keys and the outbox inaccessible to browser roles, and grant endpoint reads without exposing encrypted signing-secret columns.
 
-The repository is connected to the dedicated Rabbit Forge Supabase project at `https://gcpcbapftwhzzrmwzfes.supabase.co`. Applied migrations include the original schema, the delivery processor RPCs/scheduler, and transactional event ingestion. Deployed Edge Functions are `ingest-event` and `process-deliveries`. The Rust services require a server-side `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ENDPOINT_SECRET_ENCRYPTION_KEY`. The Edge Functions use server-side Supabase runtime secrets. Configure `RABBIT_FORGE_WORKER_TOKEN` from Vault and `ENDPOINT_SECRET_ENCRYPTION_KEY` in Supabase Edge Function Secrets before enabling the scheduler. The cron job is currently disabled. Never place these values in a `NEXT_PUBLIC_` variable. The dashboard uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which is designed for browser use and must always be paired with RLS.
+The repository is connected to the dedicated Rabbit Forge Supabase project at `https://gcpcbapftwhzzrmwzfes.supabase.co`. Applied migrations: `20261224164553_initial_webhook_platform`, `20261224164612_allow_dead_letter_replay_history`, `20261225094755_supabase_delivery_processor`, `20261225094958_supabase_event_ingestion`, and `20261225095143_fix_api_key_prefix_validation`. Deployed Edge Functions are `ingest-event` and `process-deliveries`. The Rust services require a server-side `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `ENDPOINT_SECRET_ENCRYPTION_KEY`. The Edge Functions use server-side Supabase runtime secrets. Configure `RABBIT_FORGE_WORKER_TOKEN` from Vault and `ENDPOINT_SECRET_ENCRYPTION_KEY` in Supabase Edge Function Secrets before enabling the scheduler. The cron job is currently disabled. Never place these values in a `NEXT_PUBLIC_` variable. The dashboard uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which is designed for browser use and must always be paired with RLS.
 
 ## Local development
 
