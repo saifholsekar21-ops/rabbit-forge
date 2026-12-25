@@ -38,3 +38,10 @@ The Edge Function performs HTTPS-only checks, rejects literal IPs, resolves A/AA
 4. Test HMAC, idempotency, retry, dead-letter, replay and cross-workspace isolation.
 5. Resolve the DNS pinning limitation before enabling this processor for production traffic.
 6. Stop the Rust worker only after the replacement is proven; never run both against the same outbox concurrently.
+
+
+## pg_net privilege note
+
+This project currently has Supabase-managed `pg_net` 0.20.4. The `net` schema is owned by `supabase_admin`, so the project `postgres` role cannot remove the extension owner's PUBLIC ACL; attempted REVOKE statements are retained in migration history but do not change that ACL. The scheduler job runs as `postgres`, and `net` must not be added to the Data API exposed schemas. Treat direct database credentials as privileged: pg_net's request queue can temporarily contain request headers until the request is sent.
+
+Supabase announced pg_net 1.0.0 will stop granting PUBLIC access to the `net` schema, tables and sequence, with platform rollout planned for the week of 25 January 2027. Recheck the extension version and ACLs after the project receives that upgrade: [Supabase pg_net 1.0.0 changelog](https://supabase.com/changelog/pg-net-1-0-0-stops-granting-public).
