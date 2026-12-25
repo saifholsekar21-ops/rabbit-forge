@@ -87,4 +87,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .metric-card{min-width:0}
 }
-html,body{max-width:100%;overflow-x:hidden}
+html,body{max-width:100%}
