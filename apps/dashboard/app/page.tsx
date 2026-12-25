@@ -38,7 +38,7 @@ export default function Home() {
   return (
     <main className="app-frame">
       <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Rabbit Forge home">
+        <a className="brand" href="/" aria-label="Rabbit Forge home">
           <span className="brand-mark"><Webhook size={19} strokeWidth={2.2} /></span>
           <span>rabbit<span className="brand-light">forge</span><sup>®</sup></span>
         </a>
@@ -65,8 +65,8 @@ export default function Home() {
         </div>
 
         <div className="sidebar-bottom">
-          <div className="nav-link" aria-disabled="true"><Settings2 size={16} />Settings</div>
-          <div className="nav-link" aria-disabled="true"><CircleHelp size={16} />Documentation</div>
+          <div className="nav-link" aria-disabled="true" aria-label="Settings unavailable"><Settings2 size={16} /><span>Settings</span></div>
+          <a className="nav-link" href="https://github.com/saifholsekar21-ops/rabbit-forge" aria-label="Documentation and source repository"><CircleHelp size={16} /><span>Documentation</span></a>
           <div className="user-card">
             <div className="user-avatar">SH</div>
             <div className="user-copy"><strong>Workspace owner</strong><small>owner@acme.dev</small></div>
@@ -131,7 +131,7 @@ export default function Home() {
             </article>
           </div>
 
-          <div className="section-topline delivery-heading"><div><h2>Recent deliveries</h2><p>Inspect the latest attempts across your endpoints.</p></div><a href="#" className="text-link">View all deliveries <span>→</span></a></div>
+          <div className="section-topline delivery-heading"><div><h2>Recent deliveries</h2><p>Inspect the latest attempts across your endpoints.</p></div><span className="text-link" aria-disabled="true" title="Delivery history is not connected in this preview">Delivery history unavailable in preview</span></div>
           <div className="table-card">
             <div className="table-toolbar"><div className="table-title"><span className="live-indicator" />Delivery log <span className="table-count">4 sample records</span></div><button className="filter-button" disabled title="Filtering will be enabled when live delivery data is connected"><Settings2 size={14} /> Filters</button></div>
             <div className="table-scroll">
